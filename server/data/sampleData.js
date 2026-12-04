@@ -1,68 +1,70 @@
 // sample student profile for testing
-const student = {
+const student = Object.freeze({
   id: "stu_101",
   name: "Aarav Sharma",
   email: "aarav.sharma@cs.university.edu",
-  enrolledSubjects: [
+  enrolledSubjects: Object.freeze([
     "Data Structures",
     "Web Development",
     "Database Systems",
     "Operating Systems",
-  ],
+  ]),
   createdAt: "2026-08-18T09:30:00.000Z",
-};
+});
 
-// study tasks across subjects to test status filtering and due dates
-const tasks = [
-  {
-    id: "task_1",
-    title: "Implement binary search tree traversal",
-    subject: "Data Structures",
-    status: "completed",
-    priority: "high",
-    dueDate: "2026-11-28",
-  },
-  {
-    id: "task_2",
-    title: "Normalize ER diagram for library schema",
-    subject: "Database Systems",
-    status: "pending",
-    priority: "high",
-    dueDate: "2026-12-01",
-  },
-  {
-    id: "task_3",
-    title: "Fix responsive navbar in portfolio project",
-    subject: "Web Development",
-    status: "in-progress",
-    priority: "medium",
-    dueDate: "2026-12-02",
-  },
-  {
-    id: "task_4",
-    title: "Practice SQL join queries for lab exam",
-    subject: "Database Systems",
-    status: "in-progress",
-    priority: "high",
-    dueDate: "2026-12-06",
-  },
-  {
-    id: "task_5",
-    title: "Revise CPU scheduling algorithms",
-    subject: "Operating Systems",
-    status: "pending",
-    priority: "medium",
-    dueDate: "2026-12-10",
-  },
-  {
-    id: "task_6",
-    title: "Build REST routes for student notes app",
-    subject: "Web Development",
-    status: "pending",
-    priority: "low",
-    dueDate: "2026-12-14",
-  },
-];
+// freeze seed tasks so original data never changes
+const tasks = Object.freeze(
+  [
+    {
+      id: "task_1",
+      title: "Implement binary search tree traversal",
+      subject: "Data Structures",
+      status: "completed",
+      priority: "high",
+      dueDate: "2026-11-28",
+    },
+    {
+      id: "task_2",
+      title: "Normalize ER diagram for library schema",
+      subject: "Database Systems",
+      status: "pending",
+      priority: "high",
+      dueDate: "2026-12-01",
+    },
+    {
+      id: "task_3",
+      title: "Fix responsive navbar in portfolio project",
+      subject: "Web Development",
+      status: "in-progress",
+      priority: "medium",
+      dueDate: "2026-12-02",
+    },
+    {
+      id: "task_4",
+      title: "Practice SQL join queries for lab exam",
+      subject: "Database Systems",
+      status: "in-progress",
+      priority: "high",
+      dueDate: "2026-12-06",
+    },
+    {
+      id: "task_5",
+      title: "Revise CPU scheduling algorithms",
+      subject: "Operating Systems",
+      status: "pending",
+      priority: "medium",
+      dueDate: "2026-12-10",
+    },
+    {
+      id: "task_6",
+      title: "Build REST routes for student notes app",
+      subject: "Web Development",
+      status: "pending",
+      priority: "low",
+      dueDate: "2026-12-14",
+    },
+  ].map((task) => Object.freeze(task))
+);
 
 function getTasksByStatus(tasks, status) {
   return tasks.filter((task) => task.status === status);
