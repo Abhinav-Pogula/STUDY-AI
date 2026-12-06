@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI - Task Manager Prototype</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f7fa;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .banner {
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .banner.info {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .banner.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    button {
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      font-weight: 500;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .search-bar {
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .loading {
+      color: #64748b;
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+      display: none;
+    }
+
+    .loading.visible {
+      display: block;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .task-title {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .task-meta {
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-right: 0.4rem;
+    }
+
+    .badge.high {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge.medium {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge.low {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .btn-danger {
+      background: #ffffff;
+      color: #dc2626;
+      border-color: #fca5a5;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #64748b;
+      padding: 1.5rem 0;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>StudyAI Tasks</h1>
+    <p class="subtitle">Manage study tasks across subjects</p>
+
+    <div id="status-banner" class="banner" role="status"></div>
+
+    <form id="task-form">
+      <input
+        id="title-input"
+        class="full-width"
+        type="text"
+        placeholder="Task title (e.g., Revise binary search trees)"
+        required
+      />
+      <input
+        id="subject-input"
+        type="text"
+        placeholder="Subject (e.g., Data Structures)"
+        required
+      />
+      <select id="priority-input" aria-label="Priority">
+        <option value="high">High Priority</option>
+        <option value="medium" selected>Medium Priority</option>
+        <option value="low">Low Priority</option>
+      </select>
+      <input id="due-date-input" type="date" required />
+      <button id="submit-btn" type="submit">Add Task</button>
+    </form>
+
+    <input
+      id="search-input"
+      class="search-bar"
+      type="search"
+      placeholder="Search tasks by title or subject..."
+      aria-label="Search tasks"
+    />
+
+    <p id="loading-state" class="loading">Loading tasks...</p>
+    <ul id="task-list" class="task-list"></ul>
+  </main>
+
+  <script type="module">
+    import {
+      getTasks,
+      createTask,
+      updateTask,
+      deleteTask,
+    } from "./client/src/services/taskService.js";
+
+    const MOCK_TASKS = [
+      {
+        id: "task_1",
+        title: "Implement binary search tree traversal",
+        subject: "Data Structures",
+        status: "completed",
+        priority: "high",
+        dueDate: "2026-11-28",
+      },
+      {
+        id: "task_2",
+        title: "Normalize ER diagram for library schema",
+        subject: "Database Systems",
+        status: "pending",
+        priority: "high",
+        dueDate: "2026-12-01",
+      },
+      {
+        id: "task_3",
+        title: "Fix responsive navbar in portfolio project",
+        subject: "Web Development",
+        status: "in-progress",
+        priority: "medium",
+        dueDate: "2026-12-02",
+      },
+      {
+        id: "task_4",
+        title: "Practice SQL join queries for lab exam",
+        subject: "Database Systems",
+        status: "in-progress",
+        priority: "high",
+        dueDate: "2026-12-06",
+      },
+      {
+        id: "task_5",
+        title: "Revise CPU scheduling algorithms",
+        subject: "Operating Systems",
+        status: "pending",
+        priority: "medium",
+        dueDate: "2026-12-10",
+      },
+      {
+        id: "task_6",
+        title: "Build REST routes for student notes app",
+        subject: "Web Development",
+        status: "pending",
+        priority: "low",
+        dueDate: "2026-12-14",
+      },
+    ];
+
+    let tasks = [];
+    let query = "";
+    let nextLocalId = 1;
+
+    const form = document.getElementById("task-form");
+    const titleInput = document.getElementById("title-input");
+    const subjectInput = document.getElementById("subject-input");
+    const priorityInput = document.getElementById("priority-input");
+    const dueDateInput = document.getElementById("due-date-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const searchInput = document.getElementById("search-input");
+    const taskList = document.getElementById("task-list");
+    const loadingState = document.getElementById("loading-state");
+    const statusBanner = document.getElementById("status-banner");
+
+    const setLoading = (isLoading) => {
+      loadingState.classList.toggle("visible", isLoading);
+      submitBtn.disabled = isLoading;
+    };
+
+    const showBanner = (message, type = "info") => {
+      if (!message) {
+        statusBanner.textContent = "";
+        statusBanner.className = "banner";
+        return;
+      }
+      statusBanner.textContent = message;
+      statusBanner.className = `banner visible ${type}`;
+    };
+
+    const renderTasks = () => {
+      const normalized = query.trim().toLowerCase();
+      const visibleTasks = normalized
+        ? tasks.filter(
+            (task) =>
+              task.title.toLowerCase().includes(normalized) ||
+              task.subject.toLowerCase().includes(normalized)
+          )
+        : tasks;
+
+      taskList.replaceChildren();
+
+      if (visibleTasks.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = tasks.length
+          ? "No tasks match your search."
+          : "No tasks yet. Add one above.";
+        taskList.appendChild(empty);
+        return;
+      }
+
+      for (const task of visibleTasks) {
+        const item = document.createElement("li");
+        item.className = `task-item${task.status === "completed" ? " completed" : ""}`;
+        item.dataset.id = task.id;
+
+        const info = document.createElement("div");
+
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.title;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${task.priority}`;
+        badge.textContent = task.priority;
+
+        const details = document.createTextNode(
+          `${task.subject} • ${task.status} • Due: ${task.dueDate}`
+        );
+
+        meta.append(badge, details);
+        info.append(title, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "btn-secondary";
+        toggleBtn.dataset.action = "toggle";
+        toggleBtn.textContent =
+          task.status === "completed" ? "Reopen" : "Complete";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-danger";
+        deleteBtn.dataset.action = "delete";
+        deleteBtn.textContent = "Delete";
+
+        actions.append(toggleBtn, deleteBtn);
+        item.append(info, actions);
+        taskList.appendChild(item);
+      }
+    };
+
+    const loadTasks = async () => {
+      setLoading(true);
+      showBanner("");
+      try {
+        const remoteTasks = await getTasks();
+        tasks = Array.isArray(remoteTasks) ? remoteTasks : [];
+      } catch {
+        // fall back to local sample data when no backend server is running
+        tasks = MOCK_TASKS.map((task) => ({ ...task }));
+        showBanner("Offline mode: using local sample tasks.", "info");
+      } finally {
+        setLoading(false);
+        renderTasks();
+      }
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const newTaskData = {
+        title: titleInput.value.trim(),
+        subject: subjectInput.value.trim(),
+        priority: priorityInput.value,
+        dueDate: dueDateInput.value,
+        status: "pending",
+      };
+
+      if (!newTaskData.title || !newTaskData.subject || !newTaskData.dueDate) {
+        showBanner("Please fill in title, subject, and due date.", "error");
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const created = await createTask(newTaskData);
+        tasks = [created, ...tasks];
+        showBanner("");
+      } catch {
+        // keep local prototype interactive even without an API server
+        const localTask = {
+          ...newTaskData,
+          id: `task-${String(nextLocalId++).padStart(3, "0")}`,
+        };
+        tasks = [localTask, ...tasks];
+        showBanner("Offline mode: task added locally.", "info");
+      } finally {
+        setLoading(false);
+        form.reset();
+        priorityInput.value = "medium";
+        renderTasks();
+      }
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      query = event.target.value;
+      renderTasks();
+    });
+
+    taskList.addEventListener("click", async (event) => {
+      const actionBtn = event.target.closest("[data-action]");
+      if (!actionBtn) {
+        return;
+      }
+
+      const item = actionBtn.closest("[data-id]");
+      const id = item?.dataset.id;
+      if (!id) {
+        return;
+      }
+
+      const action = actionBtn.dataset.action;
+
+      if (action === "toggle") {
+        const target = tasks.find((task) => task.id === id);
+        if (!target) {
+          return;
+        }
+
+        const nextStatus = target.status === "completed" ? "pending" : "completed";
+        try {
+          const updated = await updateTask(id, { status: nextStatus });
+          tasks = tasks.map((task) => (task.id === id ? updated : task));
+        } catch {
+          tasks = tasks.map((task) =>
+            task.id === id ? { ...task, status: nextStatus } : task
+          );
+        }
+        renderTasks();
+      }
+
+      if (action === "delete") {
+        try {
+          await deleteTask(id);
+        } catch {
+          // remove locally when running offline
+        }
+        tasks = tasks.filter((task) => task.id !== id);
+        renderTasks();
+      }
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>
